@@ -1,6 +1,6 @@
 # 轻松记录厕
 
-用微信开发者工具导入仓库根目录。四个入口共用同一个小程序，后端配置见 [云开发部署说明](./docs/cloud.md)。经期、健身和饮食记录仅保存在当前设备。
+用微信开发者工具导入仓库根目录。真机预览请运行 `node scripts/build-loop-preview.js`，导入它输出的精简工程目录。四个入口共用同一个小程序，后端配置见 [云开发部署说明](./docs/cloud.md) 和 [云托管接入与回退](./docs/cloudrun.md)。经期、健身和饮食记录仅保存在当前设备。
 
 使用 Node.js 22 或更高版本运行 `node --test tests/*.test.js`。执行 `node scripts/build-demo.js` 可生成 `previews/v2/interactive.html`，在浏览器离线预览。下文的历次截图、演示、备份和微信预览码仅留在开发机上，仓库只保留重建所需的源文件和测试素材。
 

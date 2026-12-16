@@ -36,6 +36,12 @@
     "ignore": [
       {"type":"suffix","value":".br"},
       {"type":"folder","value":"liteMotion"},
+      {"type":"file","value":"assets/controls/arrow-x.png"},
+      {"type":"file","value":"assets/controls/arrow-y.png"},
+      {"type":"file","value":"assets/controls/hold.png"},
+      {"type":"file","value":"assets/controls/swipe-down.png"},
+      {"type":"file","value":"assets/controls/confirm.png"},
+      {"type":"file","value":"assets/controls/check.png"},
       {"type":"file","value":"scene/lite-motion-data.js"}
     ],
     "include": [

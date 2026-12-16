@@ -143,11 +143,15 @@ async function dashboard(db, appId, owner, now, withReference, skipPopulation) {
   return {...result,rank,monthRank}
 }
 
-function createHandler(db, clock = Date.now) {
-  return async (event, context) => {
-    if (!context || !context.OPENID || !context.APPID) throw new Error('WECHAT_IDENTITY_REQUIRED')
-    const appId = context.APPID
-    const owner = keyOf(appId, context.OPENID)
+function getIdentity(context) {
+  if (!context || !context.OPENID || !context.APPID) throw new Error('WECHAT_IDENTITY_REQUIRED')
+  const appId = context.APPID
+  return { appId, owner: keyOf(appId, context.OPENID) }
+}
+
+// Accept only a locally derived identity or one verified by the Cloud Run entry point.
+function createVisitService(db, clock = Date.now) {
+  return async (event, { appId, owner }) => {
     const now = clock()
     if (event && event.action === 'commit') return commit(db, appId, owner, event.session, now)
     // A read-only page of this user's journal. Never compare other users or
@@ -163,4 +167,9 @@ function createHandler(db, clock = Date.now) {
   }
 }
 
-module.exports = { createHandler, sampleRank }
+function createHandler(db, clock = Date.now) {
+  const visit = createVisitService(db, clock)
+  return async (event, context) => visit(event, getIdentity(context))
+}
+
+module.exports = { createHandler, createVisitService, getIdentity, sampleRank }

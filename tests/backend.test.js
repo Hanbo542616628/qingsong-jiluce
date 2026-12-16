@@ -317,6 +317,67 @@ test('both deployment packages use identical date and validation rules', () => {
   assert.deepEqual(accepted.stool,stacked)
 })
 
+test('hosted backend and original function share history, document IDs and duplicate protection', async t => {
+  const { buildVisitRun } = require('../scripts/build-visit-run')
+  const { relay } = require('../cloudfunctions/visitHistory/relay')
+  const key = require('node:crypto').randomBytes(32).toString('hex')
+  const dir = buildVisitRun(require('node:os').tmpdir())
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  assert.deepEqual(fs.readdirSync(dir).sort(), [
+    'index.js', 'package-lock.json', 'package.json', 'reference.js', 'relay.js', 'rules.js', 'store.js'
+  ])
+  const { hostedHandler, openDatabase } = require(dir)
+  assert.throws(() => openDatabase({}), /CLOUD_RUN_CONTEXT_REQUIRED/)
+  const db = memoryDatabase()
+  const legacy = createHandler(db, () => now)
+  const hosted = hostedHandler(() => db, key, () => now)
+  t.mock.method(Date, 'now', () => now)
+  const client = {
+    async callContainer({name, path, method, data}) {
+      assert.deepEqual([name, path, method], ['visit-history', '/', 'POST'])
+      assert.doesNotMatch(data.payload, /OPENID|alice|spoof/)
+      return { statusCode: 200, data: await hosted(JSON.parse(JSON.stringify(data))) }
+    }
+  }
+  const send = (event, actor = alice) => relay(client, 'visit-history', key, event, actor)
+  const read = { action:'dashboard', referenceVersion:1, skipPopulation:true }
+  const old = { action:'commit', session:visit(921, now - DAY_MS * 36) }
+  await legacy(old, alice)
+  const page = {action:'calendar', page:1}
+  assert.deepEqual(await send(page), await legacy(page, alice))
+  const entry = { action:'commit', session:{ ...visit(922), stool:{ edition:3, height:-1, consistency:1 } },
+    OPENID:'spoof', owner:'spoof', headers:{'X-WX-OPENID':'spoof'} }
+  await Promise.all([send(entry), send(entry), legacy(entry, alice)])
+  const snapshot = await send(read)
+  assert.equal(snapshot.weekCount, 1)
+  assert.deepEqual(snapshot, await legacy(read, alice))
+  assert.equal((await send(read, { ...alice, OPENID:'bob' })).weekCount, 0)
+  assert.equal((await send(read, { ...alice, APPID:'second-app' })).weekCount, 0)
+  await assert.rejects(send({...entry, session:{...entry.session, effortsMs:[400]}}), /SESSION_ID_CONFLICT/)
+  await assert.rejects(send({action:'calendar', page:-1}), /CALENDAR_PAGE_INVALID/)
+})
+
+test('hosted backend rejects mismatched identity, expired or modified requests before touching storage', async t => {
+  const { buildVisitRun } = require('../scripts/build-visit-run')
+  const { makeRequest, relay } = require('../cloudfunctions/visitHistory/relay')
+  const key = require('node:crypto').randomBytes(32).toString('hex')
+  const dir = buildVisitRun(require('node:os').tmpdir())
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const handler = require(dir).hostedHandler(() => assert.fail('unexpected database access'), key, () => now)
+  const input = { action:'dashboard' }
+  const data = makeRequest(input, alice, key, now)
+  for (const invalid of [input, { ...data, payload:data.payload.replace('dashboard','commit') },
+    { ...data, signature:'abcd' }, makeRequest(input,alice,key,now-61000), makeRequest(input,alice,key,now+6000),
+    makeRequest(input,alice,require('node:crypto').randomBytes(32).toString('hex'),now)]) {
+    await assert.rejects(handler(invalid), /RELAY_UNAUTHORIZED/)
+  }
+  assert.throws(() => makeRequest(input, {}, key), /WECHAT_IDENTITY_REQUIRED/)
+  assert.throws(() => makeRequest(input, alice, ''), /RELAY_KEY_REQUIRED/)
+  assert.throws(() => makeRequest({action:'unknown'}, alice, key), /ACTION_INVALID/)
+  await assert.rejects(relay({callContainer:async()=>({statusCode:503})}, 'visit-history', key, input, alice),
+    /VISIT_SERVICE_UNAVAILABLE/)
+})
+
 test('concurrent retries, distinct sessions, cloud-computed metrics, account isolation and rollback', async () => {
   const db = memoryDatabase()
   const handle = createHandler(db, () => now)
