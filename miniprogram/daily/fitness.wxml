@@ -1,0 +1,57 @@
+<view class="track-screen" style="top:{{contentTop}}px;bottom:{{safe}}px;">
+  <view class="track-stack">
+    <view class="d-line track-summary">
+      <view class="track-lead">
+        <view class="track-title"><view class="track-slant"></view><text>今日运动</text></view>
+        <view class="track-totals"><text class="num">{{sportMinutes}}</text> 分钟<text class="track-sep">/</text><text class="num">{{sportCount}}</text> 次</view>
+      </view>
+      <button class="d-btn d-journal" bindtap="openHistory"><view class="track-bars"><view></view><view></view><view></view></view>训练月历<view class="d-arrow"></view></button>
+    </view>
+    <view class="track-dial" style="width:{{hero}}px;height:{{hero}}px;">
+      <canvas id="daily-art" class="track-art" type="2d" aria-hidden="true"></canvas>
+      <view class="track-face">
+        <view class="d-watch-kind"><view class="track-dot {{recording?'is-live':''}}"></view>{{showTimer?(recording?(draft.kind==='strength'?'力量训练':draft.kind==='other'?'运动中':timerName+'中'):'已暂停'):sportName}}</view>
+        <text class="num d-watch" style="font-size:{{hero*(longClock?0.132:0.202)}}px;">{{face}}</text>
+        <view class="track-caption">{{showTimer?(draft.kind==='strength'?'已完成 '+sets+' 组':timerName+' · '+startTime+' 开始'):'运动计时'}}</view>
+      </view>
+    </view>
+    <view class="track-controls">
+      <block wx:if="{{showTimer}}">
+        <view wx:if="{{timerWarning}}" class="track-hint">{{timerWarning}}</view>
+        <block wx:else>
+          <view wx:if="{{draft.kind==='strength'}}" class="d-line track-count">
+            <button class="d-btn track-minus" bindtap="countSet" data-delta="-1" disabled="{{!sets}}" aria-label="减少一组">−</button>
+            <button class="d-btn track-plus" bindtap="countSet" data-delta="1" disabled="{{sets===999}}">＋ 完成一组</button>
+          </view>
+          <view wx:else class="track-hint">{{recording?'切换模式后继续计时':'计时已暂停'}}</view>
+        </block>
+        <view class="d-line track-actions">
+          <button class="d-btn d-pause" bindtap="pauseTimer"><view class="{{recording?'track-pause':'track-play'}}"></view>{{recording?'暂停':'继续'}}</button>
+          <button class="d-btn d-finish" bindtap="finishTimer"><view class="track-stop"></view>结束</button>
+        </view>
+        <button class="d-btn d-low d-discard" bindtap="discardTimer">放弃这次计时</button>
+      </block>
+      <block wx:else>
+        <view class="d-line track-picks">
+          <button wx:for="{{quick}}" wx:key="key" class="d-btn track-kind {{draft.kind===item.key?'is-on':''}}" data-kind="{{item.key}}" bindtap="pickKind">
+            <image src="{{item.icon}}" mode="aspectFit" class="track-icon"></image><text>{{item.label}}</text>
+          </button>
+          <button class="d-btn track-more" bindtap="chooseSport" aria-label="选择全部运动项目"><view class="track-dots"></view><text>全部</text></button>
+        </view>
+        <button class="d-btn d-timer" bindtap="startTimer" hover-class="d-tap"><view class="track-play"></view>开始{{sportName==='其他'?'运动':sportName==='力量'?'力量训练':sportName}}</button>
+        <button class="d-btn d-low track-manual" bindtap="manual">＋ 补记运动</button>
+      </block>
+    </view>
+  </view>
+</view>
+<block wx:if="{{choosing}}">
+  <view class="d-shade" bindtap="dismissLayer"></view>
+  <view class="d-drawer" style="padding-bottom:{{safe+22}}px;">
+    <view class="d-head"><text class="d-title">选择运动</text><button class="d-btn d-close" bindtap="dismissLayer" aria-label="关闭">×</button></view>
+    <view class="d-kinds all-sports">
+      <button wx:for="{{kinds}}" wx:key="key" class="d-btn d-kind {{draft.kind===item.key?'is-on':''}}" data-kind="{{item.key}}" bindtap="pickKind">
+        <image src="{{item.icon}}" mode="aspectFit" class="d-mini"></image><text>{{item.label}}</text>
+      </button>
+    </view>
+  </view>
+</block>

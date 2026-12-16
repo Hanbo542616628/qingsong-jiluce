@@ -1,0 +1,23 @@
+page {
+  height: 100%;
+  color: #28233e;
+  background: #faf5df;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+view, text, button { box-sizing: border-box; }
+button { margin: 0; padding: 0; font: inherit; line-height: 1.2; color: inherit; border: 0; border-radius: 0; background: transparent; }
+button::after { border: 0; }
+.num { font-family: "DIN Alternate", "Arial Rounded MT Bold", Arial, sans-serif; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+.calendar-swipe{touch-action:pan-y}
+.calendar-swipe button[disabled]{pointer-events:none}
+.cal-next1{animation:cal-l1 .18s ease-out}
+.cal-next2{animation:cal-l2 .18s ease-out}
+.cal-prev1{animation:cal-r1 .18s ease-out}
+.cal-prev2{animation:cal-r2 .18s ease-out}
+@keyframes cal-l1{from{transform:translateX(13px);opacity:.58}}
+@keyframes cal-l2{from{transform:translateX(13px);opacity:.58}}
+@keyframes cal-r1{from{transform:translateX(-13px);opacity:.58}}
+@keyframes cal-r2{from{transform:translateX(-13px);opacity:.58}}
+@media(prefers-reduced-motion:reduce){.cal-next1,.cal-next2,.cal-prev1,.cal-prev2{animation:none}}

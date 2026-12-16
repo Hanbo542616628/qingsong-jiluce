@@ -1,0 +1,29 @@
+<view class="room-page {{paperCovered ? 'reading-calendar' : ''}}" data-phase="{{phase}}" data-room="{{roomId}}" data-height="{{stoolHeight}}" data-consistency="{{stoolConsistency}}">
+  <canvas id="room" type="2d" class="scene" hidden="{{nativeHome && paperCovered}}"></canvas>
+  <canvas wx:if="{{showActorCanvas}}" id="wearer" type="webgl" class="scene actor-layer" hidden="{{nativeHome && paperCovered}}" aria-hidden="true"></canvas>
+  <view class="gesture-surface" catchtouchstart="down" catchtouchmove="move" catchtouchend="up" catchtouchcancel="cancelTouch" aria-label="{{canSkipReport ? '轻点屏幕继续' : phase === 'confirm' ? '正在结算' : phase === 'sculpt' ? '上滑减层，下滑加层，左滑变稀，右滑变硬，点便便确认' : phase === 'seated' ? (hasPressed ? '长按用力，下滑收尾，左右滑换隔间' : '长按用力，上滑或下滑返回，左右滑换隔间') : '轻点马桶查看日历，左右滑换隔间，上滑开盖'}}"></view>
+  <block wx:if="{{phase==='idle'}}">
+    <block wx:if="{{nativeHome}}">
+      <cover-view wx:for="{{tabs}}" wx:key="key" class="home-hit mode-{{item.key}} {{item.extra}}" data-mode="{{item.key}}" style="left:{{item.x}}px;top:{{top}}px;width:{{barSize}}px;height:{{barSize}}px;" catchtap="changeMode" aria-role="button" aria-label="{{item.active?'打开如厕日历':'切换到'+item.label+'记录'}}"></cover-view>
+      <cover-view class="home-hit sound-switch" style="left:{{soundX}}px;top:{{top+soundOffset}}px;width:{{barSize}}px;height:{{barSize}}px;" catchtap="toggleSound" aria-role="button" aria-label="{{muted ? '开启音效' : '关闭音效'}}"></cover-view>
+    </block>
+    <block wx:else><include src="../../modes/bar.wxml"/></block>
+  </block>
+  <button wx:if="{{phase === 'seated'}}" class="sound-switch icon-button" style="top:{{top+soundOffset}}px;left:{{soundX}}px;width:{{barSize}}px;height:{{barSize}}px;" bindtap="toggleSound" aria-label="{{muted ? '开启音效' : '关闭音效'}}" hover-class="tap"><image class="toolbar-glyph" src="{{muted ? '/assets/controls/mute.png' : '/assets/controls/sound.png'}}" mode="aspectFit"></image></button>
+  <block wx:if="{{phase === 'seated'}}">
+    <view class="live-meter" style="top:{{top}}px;" aria-label="{{timer + '，努力' + effortCount + '次'}}">
+      <image class="meter-icon" src="/assets/controls/timer.png" mode="aspectFit"></image><text class="num">{{timer}}</text>
+      <view class="meter-divider"></view><image class="meter-icon" src="/assets/controls/fist.png" mode="aspectFit"></image><text class="tally num">{{effortCount}}</text>
+    </view>
+  </block>
+  <view wx:if="{{summitReport}}" class="summit-report" aria-role="text" aria-label="{{reportLabel}}">{{reportLabel}}</view>
+  <view wx:if="{{saveFailed}}" class="error-layer"><view class="recovery-box"><text>本次记录保存失败</text><button bindtap="retrySave">重试保存</button></view></view>
+  <view wx:if="{{sceneError}}" class="error-layer"><view class="recovery-box"><text>画面加载失败</text><button bindtap="bindCanvas">重新加载</button></view></view>
+</view>
+<view wx:if="{{paperMounted}}" class="paper-overlay {{paperStaging ? 'paper-staged' : ''}} {{paperOpen ? 'paper-reading' : ''}} {{paperClosing ? 'paper-closing' : ''}} {{paperFrozen ? 'paper-frozen' : ''}}" aria-hidden="{{!paperOpen}}">
+  <image wx:if="{{calendarBackdrop}}" class="paper-room-backdrop" src="{{calendarBackdrop}}" data-ticket="{{backdropTicket}}" bindload="paperReady" binderror="paperFailed" mode="scaleToFill" aria-hidden="true"/>
+  <include src="../history/calendar.wxml"/>
+</view>
+<!-- Let the system Back gesture close the journal. The visible sheet and its
+     ink share the room page's rendering surface throughout the handoff. -->
+<page-container show="{{paperOpen}}" duration="{{0}}" overlay="{{false}}" close-on-slide-down="{{false}}" bindbeforeleave="back" custom-style="width:0;height:0;padding:0;overflow:hidden;pointer-events:none;background:transparent;"></page-container>

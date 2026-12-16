@@ -1,0 +1,76 @@
+.daily.food{background-color:#ffe4b7;background-image:linear-gradient(90deg,#df754645 50%,transparent 50%),linear-gradient(#de734743 50%,transparent 50%);background-size:38px 38px}
+.food .d-calendar{border-radius:10px 10px 0 0;border-top:5px solid #d7592e}
+.food .d-total{border-radius:6px;border-top:1px dashed #dcac79;border-bottom:1px dashed #dcac79}
+.food .d-weekdays{color:var(--key)}
+.food .d-grid{background:repeating-linear-gradient(90deg,#f4e9cf 0,#f4e9cf 1px,transparent 1px,transparent 14.285%)}
+.food .d-cell{border-radius:9px}
+.food .has-record .d-cell{background:var(--fill)}
+.food .is-today .d-cell{border-color:var(--action)}
+.food .is-selected .d-cell{background:var(--action);color:#fffbea}
+.food .is-selected .d-number{color:#fffbea}
+.d-meals{display:flex;align-items:center;justify-content:center;font-size:12px;gap:2px}
+.d-food-icon{width:17px;height:17px}
+.food.d-small .d-meals{font-size:10px}
+.food.d-small .d-food-icon{width:14px;height:14px}
+.menu-paper{position:absolute;left:12px;right:12px;max-width:526px;margin:auto;border-radius:9px 9px 16px 16px;box-shadow:0 3px 0 #e2be89,0 6px 13px #75331944;display:flex;flex-direction:column;overflow:hidden;background:#fff9e9;color:var(--ink)}
+.menu-paper::before{content:"";display:block;position:absolute;left:6px;right:6px;top:6px;bottom:6px;pointer-events:none;border:1px solid #dbbc8d;border-radius:5px 5px 11px 11px}
+.menu-head{padding:22px 6% 0;flex-shrink:0}
+.menu-heading,.menu-name{font-family:"Songti SC","STSong","SimSun","PingFang SC",serif;font-weight:900}
+.menu-heading{font-size:29px;letter-spacing:1px;text-shadow:0 1px 0 #425143}
+.food button.d-journal{height:42px;color:#654932}
+.menu-datebar{border-top:3px double #987151;border-bottom:1px solid #ac8a66;margin-top:12px;color:#7d5137}
+.menu-date-text{display:flex;align-items:center;justify-content:center;height:42px;font-size:16px;font-weight:700;letter-spacing:1px}
+.menu-date{flex:1}
+.menu-list{display:flex;flex:1;flex-direction:column;min-height:0;padding:0 5%;overflow:auto;overscroll-behavior:contain}
+.menu-row{position:relative;display:flex;align-items:center;flex:1 0 auto;border-bottom:1px dashed #cead86;min-height:88px;gap:4%}
+.menu-row:last-child{border-bottom:0}
+.food button.menu-plate{flex:0 0 36%;align-self:stretch;position:relative}
+.plate-image{display:block;width:100%;height:100%;max-height:129px;position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.at-table .plate-image{animation:meal-lift 4.6s ease-in-out infinite}
+@keyframes meal-lift{0%,73%,100%{transform:translateY(-50%) rotate(0)}80%{transform:translateY(-54%) rotate(-3deg)}89%{transform:translateY(-51%) rotate(2deg)}}
+.menu-copy{flex:1;min-width:0;padding:10px 0}
+.menu-name{display:flex;align-items:center;font-size:23px;line-height:1.45;letter-spacing:1px;cursor:pointer}
+.menu-current{display:block;background:#f9d692;color:#8f3c20;font:700 11px/1.2 "PingFang SC","Microsoft YaHei",sans-serif;padding:4px 7px;letter-spacing:0;border-radius:20px;margin-left:8px;transform:rotate(-6deg)}
+.menu-check{color:#408269;margin-left:5px;font:900 17px Arial,sans-serif}
+.menu-leader{height:12px;border-bottom:2px dotted #dfc9ab;cursor:pointer}
+.food button.menu-add{width:42px;height:42px;color:#a94022;border:1.5px solid #dca680;border-radius:50%;background:#fff3d9;margin-right:4px}
+.food .at-table button.menu-add{background:#ce512e;color:#fff8d9;box-shadow:0 3px 0 #873a26;border-color:transparent}
+.plus-glyph{position:relative;width:17px;height:3px;background:currentColor;border-radius:2px}
+.plus-glyph::before{content:"";position:absolute;width:3px;top:-7px;left:7px;height:17px;border-radius:2px;background:currentColor}
+.food button.meal-line,.food button.menu-same{display:block;text-align:left;overflow:hidden;width:100%;font-weight:650;line-height:1.45;padding:5px 0}
+.food button.meal-line+.meal-line{border-top:1px solid #ebd8b8}
+.meal-name,.food button.menu-same text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.meal-time,.food button.menu-same{display:flex;align-items:center;justify-content:flex-start;color:#815238;font-size:13px}
+.food button.menu-same{color:var(--key);height:36px}
+.menu-same .d-arrow,.meal-time .d-arrow{width:6px;height:6px;flex-shrink:0}
+.menu-foot{color:#8b674c;font-size:13px;gap:12px;letter-spacing:1px;min-height:44px;padding:0 6% 10px;flex-shrink:0}
+.menu-rule{height:4px;border-top:1px solid #ba9a70;border-bottom:1px solid #ba9a70;flex:1}
+.food button.menu-today{font-size:14px;color:var(--key);height:38px}
+.food .d-editor{border-radius:12px 12px 0 0}
+.food .d-editor .d-title{font-family:"Songti SC","STSong","SimSun",serif}
+.menu-kinds{margin:0 0 15px;border-bottom:1px solid #e1caa8}
+.food button.menu-kind{background:none;border:none;border-radius:0;flex:1;color:#715944;line-height:39px}
+.food button.menu-kind.is-on{box-shadow:0 3px var(--key);color:var(--key)}
+.food .d-note{background:#fffef4;border:1px solid #cca679;height:49px;font-size:16px;color:#2a352a;border-radius:7px}
+.menu-tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.food button.menu-word{font-size:14px;min-width:27%;flex:1;background:#f5e8ca;height:37px;border-radius:7px;color:#795135}
+.food button.menu-word.food-selected{background:#396f5c;color:#fffbea}
+.meal-line{animation:meal-ink .25s ease-out}
+@keyframes meal-ink{from{transform:translateY(-4px);opacity:.2}to{transform:translateY(0);opacity:1}}
+.food button.menu-details{justify-content:flex-start;height:37px;font-size:14px;color:var(--soft)}
+.food button.d-main{border-radius:12px}
+.food.d-small .menu-head{padding-top:12px}
+.food.d-small .menu-heading{font-size:23px}
+.food.d-small button.d-journal{height:35px;font-size:13px}
+.food.d-small .menu-datebar{margin-top:5px}
+.food.d-small .menu-date-text,.food.d-small .menu-datebar .d-step{height:34px}
+.food.d-small .menu-name{font-size:20px}
+.food.d-small .menu-row{min-height:73px;gap:3%}
+.food.d-small button.menu-plate{flex-basis:33%}
+.food.d-small button.menu-add{width:37px;height:37px}
+.food.d-small .menu-foot{min-height:32px;font-size:12px}
+.food.d-small .menu-copy{padding:4px 0}
+.food.d-small .menu-kinds{margin-bottom:8px}
+.food.d-small button.menu-kind{line-height:32px}
+.food.d-small button.menu-word{height:32px}
+.food.d-small .d-note{height:41px;font-size:14px}

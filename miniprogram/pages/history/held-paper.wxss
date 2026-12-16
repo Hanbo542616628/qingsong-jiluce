@@ -1,0 +1,21 @@
+.history-page,.calendar-staging {
+  position:relative;z-index:1;width:100%;height:100%;overflow:hidden;
+  color:#4a352c;background:rgba(31,30,34,.14);
+}
+.paper-room-backdrop{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.held-paper{
+  position:absolute;left:13.25%;top:13.5%;width:73.5%;height:73%;
+  isolation:isolate;display:flex;flex-direction:column;
+  transform-origin:50% 90%;animation:read-held-paper 8.8s ease-in-out infinite;
+}
+.paper-stock{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.paper-grip{position:absolute;z-index:0;pointer-events:none;max-width:none}
+.thumb-left,.thumb-right{z-index:3}
+.grip-right,.thumb-right{transform:scaleX(-1)}
+@keyframes read-held-paper{
+  0%,7%,96%,100%{transform:translate(0,0) rotate(0deg) scale(1)}
+  29%{transform:translate(1.85px,-2.35px) rotate(.33deg) scale(1.007)}
+  55%{transform:translate(-2.15px,1.4px) rotate(-.29deg) scale(.997)}
+  77%{transform:translate(.75px,-1.25px) rotate(.1deg) scale(1.003)}
+}
+@media(prefers-reduced-motion:reduce){.held-paper{animation:none}}

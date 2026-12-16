@@ -1,0 +1,3 @@
+<image class="p-bolt" src="/assets/period/bolt.png"></image>
+<image wx:if="{{item.pain>=2}}" class="p-bolt" src="/assets/period/bolt.png"></image>
+<image wx:if="{{item.pain>=3}}" class="p-bolt" src="/assets/period/bolt.png"></image>

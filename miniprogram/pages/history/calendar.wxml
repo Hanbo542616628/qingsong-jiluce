@@ -1,0 +1,50 @@
+<view class="{{paperStaging ? 'calendar-staging' : 'history-page'}} calendar-swipe" bindtouchstart="swipeStart" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel">
+  <view class="history-nav" style="padding-top:{{top}}px;"><button class="back" style="min-height:{{navHeight}}px;" bindtap="back" aria-label="返回隔间" hover-class="tap"><view class="back-arrow"></view></button></view>
+  <view class="held-paper" style="{{paperStyle}}">
+  <image class="paper-grip grip-left" style="{{leftGripStyle}}" src="/assets/calendar/grip.png" data-part="left" bindload="paperPartLoaded" mode="scaleToFill" aria-hidden="true"/>
+  <image class="paper-grip grip-right" style="{{rightGripStyle}}" src="/assets/calendar/grip.png" data-part="right" bindload="paperPartLoaded" mode="scaleToFill" aria-hidden="true"/>
+  <image class="paper-stock" src="/assets/calendar/paper.png" data-part="stock" bindload="paperPartLoaded" mode="scaleToFill" aria-hidden="true"/>
+  <view class="history-body" style="{{bodyStyle}}">
+    <view class="month-summary">
+      <view class="summary-head"><text>{{pageIndex?year+' 年':'近 30 天'}}</text><text class="range">{{pageIndex?'‹  左滑返回较新记录':'右滑看更早记录  ›'}}</text></view>
+      <view class="month-metrics">
+        <view class="month-metric"><text class="metric-label">总次数</text><view class="metric-reading"><text class="num">{{incomplete?'—':total}}</text><text class="metric-unit">次</text></view></view>
+        <view class="month-metric" aria-label="{{incomplete?'暂未获取完整记录':activeDays + ' 个有记录的日子，平均每天 ' + average + ' 次'}}"><text class="metric-label">记录日均</text><view class="metric-reading"><text class="daily-average num">{{incomplete?'—':average}}</text><text class="metric-unit">次</text></view></view>
+        <view class="month-metric"><text class="metric-label">常见形态</text><view class="metric-reading"><image wx:if="{{modalIcon}}" class="common-shape" src="{{modalIcon}}" mode="aspectFit" aria-label="{{modalLabel}}"/><text wx:else class="no-shape" aria-label="暂无形态">—</text></view></view>
+      </view>
+    </view>
+    <view class="board {{calendarSlide}}">
+      <view class="board-date"><text class="board-title">如厕日历</text><text class="range">{{range}}</text></view>
+      <view class="calendar">
+        <view class="weekdays"><text wx:for="{{weekdays}}" wx:key="*this">{{item}}</text></view>
+        <view class="grid" style="grid-template-rows:repeat({{weekRows}},minmax(0,1fr));"><view wx:for="{{cells}}" wx:key="id" class="cell {{item.blank ? 'blank' : ''}} {{item.today ? 'today' : ''}}" aria-label="{{item.blank ? '' : item.unavailable ? item.id+'，暂未获取' : item.id + '，' + item.count + '次'}}">
+          <block wx:if="{{!item.blank}}">
+            <text class="date-num num">{{item.showMonth ? item.month + '/' : ''}}{{item.day}}</text>
+            <view class="day-mark">
+              <image wx:if="{{item.icon}}" class="stool-icon" src="{{item.icon}}" mode="aspectFit" aria-label="{{item.shapeLabel}}"/>
+              <text wx:if="{{item.count ? !item.icon : false}}" class="legacy-mark">✓</text>
+              <text wx:if="{{item.unavailable}}" class="legacy-mark">·</text>
+              <view wx:if="{{!item.count && !item.unavailable}}" class="cross"></view>
+              <text wx:if="{{item.count > 1}}" class="repeat-count num {{item.count > 99 ? 'compact-count' : ''}}">×{{item.count}}</text>
+            </view>
+          </block>
+        </view></view>
+      </view>
+      <view class="legend"><text wx:if="{{!pageIndex}}"><text class="legend-dot">●</text> 今天</text><text wx:if="{{incomplete}}">· 暂未获取</text><text wx:else><text class="legend-cross">×</text> 无记录</text><text wx:if="{{hasRepeat}}">角标为次数</text><text wx:if="{{hasLegacy}}">✓ 有记录</text></view>
+    </view>
+  </view>
+  <image class="paper-grip thumb-left" style="{{leftThumbStyle}}" src="/assets/calendar/thumb.png" data-part="leftThumb" bindload="paperPartLoaded" mode="scaleToFill" aria-hidden="true"/>
+  <image class="paper-grip thumb-right" style="{{rightThumbStyle}}" src="/assets/calendar/thumb.png" data-part="rightThumb" bindload="paperPartLoaded" mode="scaleToFill" aria-hidden="true"/>
+  <view class="frequency-ticket {{ticket ? 'ticket-on' : ''}}" style="{{ticketStyle}}" aria-label="{{ticket ? ticket.label : ''}}">
+    <view class="ticket-face">
+      <image class="ticket-star" src="/assets/calendar/frequency.png" mode="scaleToFill" aria-hidden="true"/>
+      <block wx:if="{{ticket}}">
+        <text class="ticket-heading">如厕频率</text>
+        <view class="ticket-reading"><text class="ticket-amount num">{{ticket.value}}</text><text class="ticket-sign num">%</text></view>
+        <text class="ticket-days">{{ticket.recorded}} / {{ticket.valid}} 天有记录</text>
+      </block>
+    </view>
+    <view wx:for="{{streamers}}" wx:key="id" class="ticket-scrap" style="{{item.style}}" aria-hidden="true"></view>
+  </view>
+  </view>
+</view>

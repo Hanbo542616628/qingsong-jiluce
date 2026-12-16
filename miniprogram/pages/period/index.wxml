@@ -1,0 +1,119 @@
+<view class="period-page {{compact?'p-compact':''}}" data-state="{{state}}" data-theme="{{theme}}">
+  <canvas type="2d" id="pond" class="p-pond" aria-hidden="true"></canvas>
+  <include src="../../modes/bar.wxml"/>
+  <view class="gesture-surface p-theme-pad" style="height:{{themeBottom}}px" catchtouchstart="down" catchtouchmove="move" catchtouchend="up" catchtouchcancel="cancelTouch" aria-label="左右滑动切换场景">
+    <view class="p-header" style="top:{{headerTop}}px;left:{{headerX}}px;width:{{headerWidth}}px">
+      <text wx:if="{{error && !open}}" class="p-message p-error" aria-role="status">{{error}}</text>
+      <block wx:else>
+        <text wx:if="{{message && !open}}" class="p-date p-message" aria-role="status">{{message}}</text>
+        <text wx:else class="p-date">{{caption}}</text>
+        <view class="p-title"><text>{{headline}}</text></view>
+      </block>
+    </view>
+  </view>
+  <button class="p-btn p-tool period-history gesture-surface" data-tool="calendar" aria-label="打开经期日历" hover-class="p-press" style="top:{{handleY}}px;left:{{calendarX}}px;width:{{toolSize}}px;height:{{toolSize}}px" bindtap="headerTap" catchtouchstart="down" catchtouchmove="move" catchtouchend="up" catchtouchcancel="cancelTouch">
+    <view class="p-datebook"><view class="p-rings"></view><view class="p-heart"></view></view>
+  </button>
+  <button class="p-btn p-tool p-theme-handle gesture-surface" data-tool="theme" aria-label="切换到下一张图" hover-class="p-press" style="top:{{handleY}}px;left:{{handleX}}px;width:{{toolSize}}px;height:{{toolSize}}px" bindtap="headerTap" catchtouchstart="down" catchtouchmove="move" catchtouchend="up" catchtouchcancel="cancelTouch">
+    <view class="p-photo back"></view><view class="p-photo front"><view class="p-photo-sky"></view></view>
+  </button>
+  <view class="gesture-surface p-friend" style="top:{{themeBottom}}px" catchtouchstart="down" catchtouchmove="move" catchtouchend="up" catchtouchcancel="cancelTouch" aria-label="{{active || ended?'点玩偶切换疼痛，在玩偶上上下滑调经量、左右滑调血色，在背景左右滑动换图':'在背景左右滑动换图'}}"></view>
+  <view class="p-dock" style="bottom:{{safe}}px;">
+    <view wx:if="{{!active && !ended}}" class="p-week">
+      <button wx:for="{{week}}" wx:key="day" data-day="{{item.day}}" aria-label="{{item.label}}" class="p-btn p-recent-day {{item.tracked?'tracked':''}} {{day===item.day?'now':''}}" hover-class="p-press" bindtap="openCalendar">
+        <text class="p-weekday">{{item.weekday}}</text><text class="p-number">{{item.num}}</text>
+      </button>
+    </view>
+    <view wx:else class="p-summary">
+      <block wx:if="{{detail}}">
+        <button class="p-btn p-fold" bindtap="hideDetail" aria-label="返回读数"><view class="p-cross"></view></button>
+        <view class="p-inspect"><text>{{detail.name}} · {{detail.text}}</text><text>{{detail.guide}}{{detail.field==='pain'?'切换疼痛':'调整'+detail.name}}</text></view>
+        <button wx:if="{{detail.value && !detail.defaulted}}" class="p-btn p-clear" bindtap="clearField" hover-class="p-press">清除此项</button>
+      </block>
+      <block wx:else>
+        <button class="p-btn p-stat" wx:for="{{summary}}" wx:key="field" data-field="{{item.field}}" data-value="{{item.value}}" bindtap="inspect" aria-label="{{item.name+item.text+'，'+item.guide+'调整'}}" hover-class="p-press">
+          <view class="p-read"><text>{{item.name}}</text><text class="{{item.value?'p-known':'p-empty'}}">{{item.value?item.text:'—'}}</text></view>
+          <text class="p-tip">{{item.guide}}</text>
+        </button>
+      </block>
+    </view>
+    <button wx:if="{{failed}}" class="p-btn p-cta" bindtap="reload" hover-class="p-press"><text>重新读取</text></button>
+    <button wx:else class="p-btn p-cta period-primary {{active?'closing':''}}" bindtap="recordToday" hover-class="p-press"><view class="p-drop"></view><text>{{button}}</text></button>
+    <view class="p-more">
+      <button wx:if="{{canUndo}}" class="p-btn period-undo" bindtap="undo" hover-class="p-press"><text>撤销</text></button>
+    </view>
+  </view>
+  <block wx:if="{{open}}">
+    <view class="p-scrim" bindtap="closeCalendar"></view>
+    <view class="p-calendar" style="padding-bottom:{{safe+10}}px;" aria-role="dialog" aria-label="经期日历">
+      <view class="p-cap">
+        <text wx:if="{{message || error}}" class="p-feedback" aria-role="status">{{error || message}}</text>
+        <text wx:else class="p-cal-title">经期日历</text>
+        <button class="p-btn p-jump" data-step="0" bindtap="changeMonth" hover-class="p-press"><text>今天</text></button>
+        <button class="p-btn period-close" bindtap="closeCalendar" hover-class="p-press" aria-label="关闭日历"><view class="p-cross"></view></button>
+      </view>
+      <view class="p-month">
+        <button class="p-btn p-nav prev" data-step="-1" bindtap="changeMonth" aria-label="上个月" hover-class="p-press"><view class="p-chevron"></view></button>
+        <text>{{monthTitle}}</text>
+        <button class="p-btn p-nav" data-step="1" disabled="{{!canNext}}" bindtap="changeMonth" aria-label="下个月" hover-class="p-press"><view class="p-chevron"></view></button>
+      </view>
+      <view class="p-labels"><text wx:for="{{weekdays}}" wx:key="*this">{{item}}</text></view>
+      <view class="p-grid calendar-swipe {{calendarSlide}}" bindtouchstart="swipeStart" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel">
+        <button class="p-btn period-day {{item.style}}" wx:for="{{cells}}" wx:key="id" data-day="{{item.day}}" bindtap="pickDay" disabled="{{item.disabled}}" aria-label="{{item.label}}" hover-class="p-press">
+          <view class="p-band"></view>
+          <view class="p-n {{item.pain?'has-pain':''}}">
+            <text>{{item.num}}</text>
+            <view wx:if="{{item.pain}}" class="p-bolts"><include src="./bolts.wxml"/></view>
+            <image wx:if="{{item.src}}" class="p-day-symbol" mode="aspectFit" src="{{item.src}}"></image>
+          </view>
+        </button>
+      </view>
+      <view class="p-forecast">
+        <view wx:if="{{forecastNext}}" class="p-keyline">
+          <block wx:if="{{hasPhases}}">
+            <text class="phase-fertile">排卵期</text><text class="phase-ovulation">排卵日</text><text class="phase-luteal">黄体期</text>
+          </block>
+          <text class="phase-period">预计经期 {{forecastNext}}</text>
+        </view>
+        <text>{{forecastNote}}</text>
+      </view>
+      <view wx:if="{{futureMonth}}" class="p-panel p-ranges">
+        <text class="p-strong">本周期预测</text>
+        <view wx:for="{{ranges}}" wx:key="phase" class="p-range">
+          <text class="phase-{{item.phase}}">{{item.name}}</text><text>{{item.label}}</text>
+        </view>
+      </view>
+      <view wx:else class="p-panel">
+        <block wx:if="{{deleting}}">
+          <text class="p-strong">删除整段经期及每天的记录？</text>
+          <view class="p-actions"><button class="p-btn p-tag p-cancel" bindtap="cancelEdit"><text>取消</text></button>
+            <button class="p-btn p-tag p-delete" bindtap="remove"><text>确认删除</text></button>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="p-line">
+            <text class="p-strong">{{selectedLabel}}{{recorded?' · '+selectedText:''}}</text>
+            <button wx:if="{{canUndo && !pending}}" class="p-btn period-undo" bindtap="undo" hover-class="p-press"><text>撤销</text></button>
+            <button wx:if="{{recorded && !pending}}" class="p-btn period-remove" bindtap="remove" hover-class="p-press"><text>删除</text></button>
+            <button wx:if="{{extendStart}}" class="p-btn p-extend" bindtap="extend" hover-class="p-press"><text>{{extendText}}</text></button>
+          </view>
+          <view class="p-actions">
+            <button wx:if="{{pending}}" class="p-btn p-tag p-cancel" bindtap="cancelEdit"><text>取消</text></button>
+            <button wx:if="{{pending!=='start'}}" class="p-btn p-tag {{start?'tagged':''}}" data-kind="start" bindtap="mark" hover-class="p-press"><text>{{start && !pending?'已设为开始日':'设为开始日'}}</text></button>
+            <button wx:if="{{pending!=='end'}}" class="p-btn p-tag {{end?'tagged':''}}" data-kind="end" bindtap="mark" hover-class="p-press"><text>{{end && !pending?'已设为结束日':'设为结束日'}}</text></button>
+          </view>
+          <view wx:if="{{recorded && !pending}}" class="p-history-meter">
+            <view class="p-sample gesture-surface" catchtouchstart="down" catchtouchmove="move" catchtouchend="up" catchtouchcancel="cancelTouch" aria-label="点水滴切换疼痛，滑动调整当天经量和血色">
+              <view class="p-guide"><view class="p-chevron"></view><view class="p-chevron"></view></view>
+              <view class="p-guide vertical"><view class="p-chevron"></view><view class="p-chevron"></view></view>
+              <image class="p-preview-drop" src="{{chosenIcon}}" mode="aspectFit"></image>
+            </view>
+            <include src="./symptoms.wxml"/>
+          </view>
+          <view wx:else class="p-help"><text>{{pending?pendingLabel:'点选起止日期，中间的天数会自动连起来'}}</text></view>
+        </block>
+      </view>
+    </view>
+  </block>
+</view>
+<page-container show="{{open}}" duration="{{0}}" overlay="{{false}}" close-on-slide-down="{{false}}" bindbeforeleave="back" custom-style="width:0;height:0;padding:0;overflow:hidden;pointer-events:none;background:transparent;"></page-container>

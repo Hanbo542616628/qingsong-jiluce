@@ -1,0 +1,141 @@
+<view class="daily {{fitness?'gym':'food'}} {{small?'d-small':''}}" data-mode="{{mode}}">
+  <include src="../modes/bar.wxml"/>
+  <block wx:if="{{fitness}}"><include src="fitness.wxml"/></block>
+  <block wx:else><include src="food.wxml"/></block>
+  <block wx:if="{{failed}}">
+    <view class="d-shade"></view>
+    <view class="d-confirm"><text>{{error}}</text><button class="d-btn d-main" bindtap="load">重新读取</button></view>
+  </block>
+  <block wx:if="{{editor}}">
+    <view class="d-shade" bindtap="cancel"></view>
+    <view class="d-drawer d-editor" style="padding-bottom:{{safe+14}}px;max-height:{{available+safe+16}}px;">
+      <view class="d-head">
+        <text class="d-title">{{fitness?(review?sportName+'完成':modifying?'修改运动':'补记运动'):(modifying?'修改':'记录')+dish}}</text>
+        <button class="d-btn d-close" bindtap="cancel" aria-label="{{review?'回到暂停计时':'取消'}}">×</button>
+      </view>
+        <view class="d-line d-details">
+          <picker class="d-date" mode="date" value="{{draft.day}}" end="{{now}}" bindchange="changeDate"><view class="d-field"><text>{{dayLabel}}</text><view class="d-down"></view></view></picker>
+          <picker class="d-time" mode="time" value="{{draft.time}}" bindchange="changeTime"><view class="d-field num"><text>{{draft.time}}</text><view class="d-down"></view></view></picker>
+          <button wx:if="{{canRepeat}}" class="d-btn d-repeat" bindtap="reuse">{{repeatText}}</button>
+        </view>
+
+      <block wx:if="{{fitness}}">
+        <block wx:if="{{!review}}">
+        <view class="d-kinds">
+          <button wx:for="{{kinds}}" wx:key="key" class="d-btn d-kind {{draft.kind===item.key?'is-on':''}}" data-kind="{{item.key}}" bindtap="pickKind" hover-class="d-tap">
+            <image src="{{item.icon}}" mode="aspectFit" class="d-mini"></image><text>{{item.label}}</text>
+          </button>
+        </view>
+
+        </block>
+          <view class="d-line d-label"><text>时长</text><text class="d-sub">分钟</text></view>
+          <view class="d-line d-minutes">
+            <button wx:for="{{minutesOptions}}" wx:key="*this" class="d-btn d-chip num {{!custom && draft.minutes===item?'is-on':''}}" data-minutes="{{item}}" bindtap="pickDuration">{{item}}</button>
+            <input wx:if="{{custom}}" class="d-duration num" type="number" maxlength="4" value="{{draft.minutes}}" bindinput="inputMinutes" aria-label="自定义分钟" placeholder="分钟" />
+            <button wx:else class="d-btn d-chip d-custom" data-minutes="0" bindtap="pickDuration">自填</button>
+          </view>
+
+        <view wx:if="{{metric}}" class="d-line d-metric">
+          <text>{{metric==='sets'?'完成组数':'距离'}}</text>
+          <input class="metric-value num" type="{{metric==='sets'?'number':'digit'}}" value="{{(metric==='sets'?draft.sets:draft.distance) || ''}}" maxlength="{{metric==='sets'?3:6}}" placeholder="选填" bindinput="inputMetric" aria-label="{{metric==='sets'?'组数':'公里'}}" />
+          <text>{{metric==='sets'?'组':'公里'}}</text>
+        </view>
+        <view class="d-line d-levels">
+          <text>强度</text>
+          <button wx:for="{{levels}}" wx:key="value" class="d-btn d-chip {{level===item.value?'is-on':''}}" data-level="{{item.value}}" bindtap="pickLevel">{{item.label}}</button>
+        </view>
+        <input class="d-note" bindinput="inputNote" maxlength="60" value="{{draft.note}}" placeholder="备注 · 动作、重量或感受（选填）" aria-label="运动备注" />
+      </block>
+      <block wx:else>
+        <view class="menu-kinds d-line">
+          <button wx:for="{{kinds}}" wx:key="key" class="d-btn menu-kind {{draft.kind===item.key?'is-on':''}}" data-kind="{{item.key}}" bindtap="pickKind">{{item.label}}</button>
+        </view>
+        <input class="d-note" bindinput="inputNote" maxlength="60" value="{{draft.note}}" placeholder="吃了什么？写菜名，或点下方食物" aria-label="菜名或备注" confirm-type="done" />
+        <view class="menu-tags">
+          <button wx:for="{{menu}}" wx:key="word" class="d-btn menu-word {{item.on?'food-selected':''}}" data-word="{{item.word}}" bindtap="addDish" hover-class="d-tap">{{item.word}}</button>
+        </view>
+        <view class="d-line d-levels">
+          <text>食量</text>
+          <button wx:for="{{levels}}" wx:key="value" class="d-btn d-chip {{level===item.value?'is-on':''}}" data-level="{{item.value}}" bindtap="pickLevel">{{item.label}}</button>
+        </view>
+        <button class="d-btn menu-details" bindtap="toggleDetails">食物分类{{draft.groups.length?' · '+draft.groups.length:'（选填）'}}<view class="{{expanded?'d-up':'d-down'}}"></view></button>
+        <block wx:if="{{expanded}}">
+          <view class="d-groups">
+            <button wx:for="{{choices}}" wx:key="key" class="d-btn d-group {{item.picked?'is-on':''}}" data-group="{{item.key}}" bindtap="toggleGroup" hover-class="d-tap">
+              <image src="{{item.icon}}" mode="aspectFit" class="d-mini"></image><text>{{item.label}}</text>
+            </button>
+          </view>
+
+        </block>
+      </block>
+      <view class="d-line d-actions">
+        <button wx:if="{{review}}" class="d-btn d-secondary d-cancel" bindtap="cancel">返回计时</button>
+        <button wx:if="{{modifying}}" class="d-btn d-secondary d-delete" bindtap="remove">删除</button>
+        <button class="d-btn d-main d-save" bindtap="save" hover-class="d-tap">{{modifying?'保存修改':fitness?'记下运动':'记下这餐'}}</button>
+      </view>
+    </view>
+  </block>
+  <block wx:if="{{history}}">
+    <view class="d-shade" bindtap="closeHistory"></view>
+    <view class="d-drawer d-calendar" style="height:{{monthHeight}}px;padding-bottom:{{safe+10}}px;">
+      <view class="d-head">
+        <text class="d-title">{{fitness?'训练月历':'饮食月历'}}</text>
+        <picker mode="date" class="d-date" value="{{selected}}" end="{{now}}" bindchange="historyDate">
+          <view class="d-field d-month-name">{{interval}}<view class="d-down"></view></view>
+        </picker>
+        <button class="d-btn d-close" bindtap="closeHistory" aria-label="关闭记录">×</button>
+      </view>
+      <view class="d-month calendar-swipe {{calendarSlide}}" bindtouchstart="swipeStart" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel" aria-label="左右滑动翻月">
+        <view class="d-total"><text wx:for="{{total}}" wx:key="index">{{item}}</text></view>
+        <view class="d-weekdays"><text wx:for="{{weekdays}}" wx:key="*this">{{item}}</text></view>
+        <view class="d-grid">
+          <view wx:for="{{blanks}}" wx:key="*this" class="d-slot"></view>
+          <button wx:for="{{dates}}" wx:key="day" class="d-btn d-day {{item.today?'is-today':''}} {{item.num?'has-record':''}} {{item.selected?'is-selected':''}}" style="height:{{gridHeight/weeks}}px;"
+            data-day="{{item.day}}" bindtap="historyDay" aria-label="{{item.hint}}" disabled="{{item.future}}">
+            <view class="d-cell">
+              <text class="num d-number">{{item.label}}</text>
+              <view wx:if="{{fitness && item.minutes}}" class="d-minute">
+                <text class="num">{{item.minutes}}</text>
+                <view class="d-meter"><view style="width:{{item.fill}}%;"></view></view>
+              </view>
+              <view wx:if="{{!fitness && item.num}}" class="d-meals">
+                <image class="d-food-icon" src="{{item.icon}}" mode="aspectFit"></image>
+                <text class="num">{{item.num}}</text>
+              </view>
+            </view>
+          </button>
+        </view>
+      </view>
+      <view class="d-line d-management"><text>{{selectedLabel}}</text>
+        <button wx:if="{{canUndo && !review && !modifying}}" class="d-btn d-h-undo" bindtap="undo">撤销</button>
+        <button wx:if="{{selected!==now}}" class="d-btn d-today" bindtap="historyToday">今天</button>
+        <button class="d-btn d-add" bindtap="addForDay">{{fitness?'＋ 补记':'看当天'}}</button>
+      </view>
+      <view class="d-log">
+        <view wx:if="{{!entries.length}}" class="d-empty">这一天还没有记录</view>
+        <view wx:for="{{entries}}" wx:key="id" class="d-entry" data-id="{{item.id}}" bindtap="editEntry" aria-role="button">
+          <image class="d-entry-icon" src="{{item.icon}}" mode="aspectFit"></image>
+          <view class="d-entry-copy"><view class="d-entry-title">{{item.title}} · {{item.time}}</view>
+            <view>{{item.detail}}</view><view wx:if="{{item.note}}" class="d-remark">{{item.note}}</view>
+          </view>
+          <view class="d-arrow"></view>
+        </view>
+      </view>
+    </view>
+  </block>
+  <block wx:if="{{deleting || confirmDiscard}}">
+    <view class="d-shade" bindtap="cancel"></view>
+    <view class="d-confirm">
+      <text>{{deleting?'删除这条记录？':'放弃本次计时？'}}</text>
+      <view class="d-line"><button class="d-btn d-secondary" bindtap="cancel">取消</button>
+        <button wx:if="{{deleting}}" class="d-btn d-main" bindtap="remove">确认删除</button>
+        <button wx:else class="d-btn d-main" bindtap="discardTimer">放弃计时</button>
+      </view>
+    </view>
+  </block>
+  <view wx:if="{{!failed && (message || error)}}" class="d-toast" style="top:{{top+barSize+14}}px;" aria-role="status">
+    <text>{{error || message}}</text>
+    <button wx:if="{{canUndo && !editor && !error && !history && !showTimer}}" class="d-btn d-undo" bindtap="undo">撤销</button>
+  </view>
+</view>
+<page-container show="{{history || editor || choosing || confirmDiscard}}" duration="{{0}}" overlay="{{false}}" close-on-slide-down="{{false}}" bindbeforeleave="dismissLayer" custom-style="width:0;height:0;padding:0;overflow:hidden;pointer-events:none;background:transparent;"></page-container>

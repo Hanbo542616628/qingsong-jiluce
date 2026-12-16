@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>轻松记录厕 · 场景放映室</title>
+<style>
+:root{color:#263530;background:#fff8e8;font-family:"Microsoft YaHei","PingFang SC",sans-serif;--ph:min(86dvh,870px)}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(1280px,94%);margin:auto;display:grid;grid-template-columns:1fr auto;gap:4vw;align-items:start}
+article{padding:5vh 0}
+h1{margin:0;font-size:clamp(32px,3vw,54px);letter-spacing:-.05em}
+h1 span{font-size:14px;font-weight:800;vertical-align:middle;display:inline-block;letter-spacing:0;background:#f6b347;padding:5px 11px;border:2px solid;border-radius:8px;transform:rotate(-5deg)}
+p{font-size:15px;color:#536961;line-height:1.75;margin:10px 0 18px}
+h2{font-size:16px;display:flex;align-items:center;gap:12px;margin:22px 0 13px}
+h2::after{content:"";flex:1;height:1px;background:#dcd1b7}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+button{color:inherit;font:inherit;display:flex;align-items:center;text-align:left;cursor:pointer;border:2px solid #d3c6ad;border-radius:16px;overflow:hidden;padding:6px;background:#fffdf5;transition:.18s}
+button[aria-pressed=true]{border-color:#263530;background:#ffdb73;box-shadow:0 3px #263530}
+button:hover,button:focus-visible{transform:translateY(-3px);border-color:#29332d}
+button img{width:31%;height:86px;object-fit:cover;object-position:50% 29%;border-radius:10px;flex:none}
+button span{padding:0 8px}
+button b{display:block;font-size:clamp(14px,1.3vw,18px)}
+small{display:block;line-height:1.5;margin-top:3px;color:#4e584f;font-size:12px}
+aside{position:sticky;top:4vh;margin-top:4vh;text-align:center;justify-self:center}
+iframe{display:block;border:6px solid #24352f;border-radius:30px;height:var(--ph);aspect-ratio:390/844;background:#264235;box-shadow:0 7px #d4b88c}
+aside p{margin-top:15px;font-size:13px}
+a{color:#155c52;text-underline-offset:4px}
+@media(max-width:1090px){section{grid-template-columns:repeat(2,1fr)}main{gap:2.8vw}}
+@media(max-width:810px){
+main{display:flex;flex-direction:column;align-items:center;gap:0}
+article{padding:12px 0;width:100%}
+h1{font-size:22px}h1 span{font-size:11px;padding:2px 6px}
+article p,h2,small{display:none}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:thin}
+nav>div{flex:none;width:max-content}
+section{display:flex;gap:8px;white-space:nowrap}
+button{flex:none;border-radius:11px;padding:4px}
+button img{width:30px;height:38px;border-radius:6px}
+aside{margin:0;position:static}
+iframe{height:min(calc(100dvh - 179px),185vw)}
+aside p{margin:13px 0 0}
+}
+</style>
+<main>
+<article>
+<h1>场景放映室 <span>轻松记录厕</span></h1>
+<p>选一个地方，等几秒看看谁会来。轻点角色听回应，上滑坐下，左右滑动换景。</p>
+<nav><div><h2>节日场景</h2><section><!--holidays--></section></div>
+<div><h2>日常出游</h2><section><!--everyday--></section></div></nav>
+</article>
+<aside>
+<iframe title="小程序本地交互预览" src="interactive.html?day=2026-12-25&amp;room=11"></iframe>
+<p>点角色试试 · 再点同一场景重播　<a href="interactive.html?day=2026-12-25&amp;room=11" target="_blank" rel="noopener">单独打开 ↗</a></p>
+</aside>
+</main>
+<script>
+const screenBox=document.querySelector('iframe'),link=document.querySelector('a')
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{
+  document.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false')
+  button.setAttribute('aria-pressed','true')
+  const target='interactive.html?day='+button.dataset.day+'&room='+button.dataset.id
+  screenBox.src=link.href=target
+}
+</script>
+</html>

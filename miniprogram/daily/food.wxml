@@ -1,0 +1,44 @@
+<view class="menu-paper" style="top:{{contentTop}}px;bottom:{{safe+12}}px;">
+  <view class="menu-head">
+    <view class="d-line">
+      <text class="menu-heading">三餐手记</text>
+      <button class="d-btn d-journal" bindtap="openHistory"><image class="d-mini" src="/assets/controls/calendar.png"></image>饮食月历<view class="d-arrow"></view></button>
+    </view>
+    <view class="menu-datebar d-line">
+      <button class="d-btn d-step menu-prev" data-step="-1" bindtap="browse" aria-label="前一天">‹</button>
+      <picker mode="date" class="menu-date" value="{{journal}}" end="{{now}}" bindchange="jumpDate">
+        <view class="menu-date-text">{{relative}} · {{dateTitle}}<view class="d-down"></view></view>
+      </picker>
+      <button class="d-btn d-step menu-next" data-step="1" bindtap="browse" disabled="{{journal===now}}" aria-label="后一天">›</button>
+    </view>
+  </view>
+  <view class="menu-list {{history || editor?'':'calendar-swipe '+calendarSlide}}" bindtouchstart="swipeStart" bindtouchend="swipeEnd" bindtouchcancel="swipeCancel">
+    <view wx:for="{{plates}}" wx:key="key" class="menu-row {{item.current?'at-table':''}} {{item.items.length?'has-meal':''}}">
+      <button class="d-btn menu-plate" data-kind="{{item.key}}" bindtap="openMeal" aria-label="{{'记录'+item.label}}">
+        <image class="plate-image" src="{{item.plate}}" mode="aspectFit"></image>
+      </button>
+      <view class="menu-copy">
+        <view class="menu-name" data-kind="{{item.key}}" bindtap="openMeal" aria-role="button">
+          <text>{{item.label}}</text>
+          <text wx:if="{{item.current && !item.items.length}}" class="menu-current">现在</text>
+          <text wx:if="{{item.items.length}}" class="menu-check">✓</text>
+        </view>
+        <block wx:if="{{!item.items.length}}">
+          <button wx:if="{{item.last}}" class="d-btn menu-same" data-kind="{{item.key}}" data-id="{{item.last}}" bindtap="openMeal"><text>同上次 · {{item.lastTitle}}</text><view class="d-arrow"></view></button>
+          <view wx:else class="menu-leader" data-kind="{{item.key}}" bindtap="openMeal"></view>
+        </block>
+        <button wx:for="{{item.items}}" wx:for-item="meal" wx:for-index="mealIndex" wx:key="id" class="d-btn meal-line" data-id="{{meal.id}}" bindtap="editEntry">
+          <view class="meal-name">{{meal.title}}</view>
+          <view class="meal-time">{{meal.time}} · {{meal.amount}}<view class="d-arrow"></view></view>
+        </button>
+      </view>
+      <button class="d-btn menu-add" data-kind="{{item.key}}" bindtap="openMeal" aria-label="{{'添加'+item.label}}"><view class="plus-glyph"></view></button>
+    </view>
+  </view>
+  <view class="menu-foot d-line">
+    <view class="menu-rule"></view>
+    <text wx:if="{{journal===now}}">{{mealCount?'已记 '+mealCount+' 笔':'点餐盘，记一餐'}}</text>
+    <button wx:else class="d-btn menu-today" data-step="0" bindtap="browse">回到今天</button>
+    <view class="menu-rule"></view>
+  </view>
+</view>

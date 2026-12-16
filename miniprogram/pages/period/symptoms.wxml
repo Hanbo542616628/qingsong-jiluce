@@ -1,0 +1,20 @@
+<view class="p-scales">
+  <view class="p-scale period-flow">
+    <view class="p-key"><text class="p-axis">↕</text><text>经量</text></view>
+    <button wx:for="{{amountItems}}" wx:key="n" data-level="{{item.n}}" class="p-btn p-option {{chosenLevel===item.n?'picked':''}}" bindtap="setFlow" hover-class="p-press" aria-label="{{'经量'+item.name+(chosenLevel===item.n?'，已选':'')}}">
+      <image class="p-swatch" src="{{item.src}}" mode="aspectFit"></image><text>{{item.name}}</text>
+    </button>
+  </view>
+  <view class="p-scale period-color">
+    <view class="p-key"><text class="p-axis">↔</text><text>血色</text></view>
+    <button wx:for="{{colorItems}}" wx:key="n" data-color="{{item.n}}" class="p-btn p-option {{chosenColor===item.n?'picked':''}}" bindtap="setColor" hover-class="p-press" aria-label="{{'经血颜色'+item.name+(chosenColor===item.n?'，已选':'')}}">
+      <image class="p-swatch" src="{{item.src}}" mode="aspectFit"></image><text>{{item.name}}</text>
+    </button>
+  </view>
+  <view class="p-scale period-pain">
+    <view class="p-key"><text class="p-axis">◎</text><text>疼痛</text></view>
+    <button wx:for="{{painItems}}" wx:key="n" data-pain="{{item.n}}" class="p-btn p-option {{chosenPain===item.n?'picked':''}}" bindtap="setPain" hover-class="p-press" aria-label="{{'疼痛'+item.name+(chosenPain===item.n?'，已选':'')}}">
+      <view class="p-bolts"><include src="./bolts.wxml"/></view><text>{{item.name}}</text>
+    </button>
+  </view>
+</view>

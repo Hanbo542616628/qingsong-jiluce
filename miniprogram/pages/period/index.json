@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText":"经期记录",
+  "backgroundColor":"#fff0d2",
+  "disableScroll":true,
+  "enablePullDownRefresh":false
+}

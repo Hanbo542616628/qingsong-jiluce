@@ -1,0 +1,5 @@
+button.mode-tab{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;margin:0;padding:0;min-width:0;min-height:0;border-radius:13px;box-sizing:border-box;background:#30263e;border:2px solid #fff0bd;box-shadow:2px 3px 0 #271f34;overflow:visible}
+.mode-icon{display:block;width:88%;height:88%;pointer-events:none}
+.mode-tap{transform:translateY(2px)}
+button.mode-picked{background:#784161;border-color:#ffda72;box-shadow:2px 3px 0 #271f34,inset 0 0 0 2px #bd7558}
+button.mode-picked::before{content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:18px;height:4px;border:1px solid #37243a;background:#ffda72;border-radius:4px}

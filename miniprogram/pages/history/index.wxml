@@ -1,0 +1,3 @@
+<canvas wx:if="{{paintBackdrop}}" type="2d" id="calendar-room" class="calendar-room" aria-hidden="true"></canvas>
+<image wx:if="{{calendarBackdrop}}" class="paper-room-backdrop" src="{{calendarBackdrop}}" mode="scaleToFill" aria-hidden="true"/>
+<include src="./calendar.wxml"/>

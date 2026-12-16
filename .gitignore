@@ -1,0 +1,41 @@
+# Developer-specific configuration, secrets and build tools
+project.private.config.json
+.env
+.env.*
+!.env.example
+.cloudbase/
+.tcb/
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+node_modules/
+__pycache__/
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local release materials, historical snapshots, QR codes and temporary builds
+/.qa-*/
+/versions/
+/docs/*.txt
+/dist/
+/previews/*
+!/previews/v2/
+/previews/v2/*
+!/previews/v2/sound-demo.wav
+!/previews/v2/room-sounds.wav
+!/previews/v2/effort-audition.wav
+!/previews/v2/paper-audition.wav
+
+# Original artwork used by scripts/build-period-art.js
+!/previews/period-designs/
+/previews/period-designs/*
+!/previews/period-designs/14.png
+!/previews/period-designs/large/
+/previews/period-designs/large/*
+!/previews/period-designs/large/0[789].png
+!/previews/period-designs/large/1[012356].png

@@ -1,0 +1,9 @@
+<view wx:if="{{mode==='room' && calendarUnread}}" class="calendar-aura" style="top:{{top+(barSize/2)-40}}px;left:{{10+(barSize/2)-40}}px;transform:scale({{(barSize+18)/80}},{{top >= 19 ? 1 : (top + 21) / 40}});" aria-hidden="true">
+  <image class="calendar-rays" src="/assets/controls/calendar-rays.png" mode="aspectFit"></image>
+</view>
+<button wx:for="{{tabs}}" wx:key="key" class="mode-tab mode-{{item.key}} {{item.extra}} {{item.active?'mode-picked':''}} {{calendarUnread && item.active?'calendar-unread':''}}" data-mode="{{item.key}}" style="top:{{top}}px;left:{{item.x}}px;width:{{barSize}}px;height:{{barSize}}px;" bindtap="changeMode" hover-class="mode-tap" aria-label="{{item.active?(mode==='room'?'打开如厕日历':mode==='period'?'打开经期日历':'查看记录'):'切换到'+item.label+'记录'}}">
+  <image class="mode-icon" src="{{'/assets/controls/'+item.icon+'.png'}}" mode="aspectFit"></image>
+</button>
+<button class="mode-tab {{mode==='room'?'sound-switch':mode==='period'?'period-mute':'daily-mute'}}" style="top:{{top+soundOffset}}px;left:{{soundX}}px;width:{{barSize}}px;height:{{barSize}}px;" bindtap="toggleSound" aria-label="{{muted?'开启音效':'关闭音效'}}" hover-class="mode-tap">
+  <image class="mode-icon" src="{{muted?'/assets/controls/mute.png':'/assets/controls/sound.png'}}" mode="aspectFit"></image>
+</button>
